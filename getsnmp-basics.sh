@@ -58,6 +58,7 @@ Options:
   -r, --retries COUNT           Retries after the first attempt (default: 1)
       --transport auto|udp|udp6 Transport (default: auto; IPv6 literals use udp6)
       --no-entity               Skip ENTITY-MIB chassis discovery
+  -m, --machine                 Machine readable output, compact JSON
   -h, --help                    Show this help
 
 Environment variables:
@@ -164,6 +165,7 @@ cli_version_set=0
 cli_community_set=0
 cli_v3_credential_set=0
 version=$env_version
+jq_exec_options='-n'
 hosts=()
 
 while (($#)); do
@@ -317,6 +319,10 @@ while (($#)); do
             ;;
         --no-entity)
             discover_entity=0
+            shift
+            ;;
+        -m|--machine)
+            jq_exec_options='-cn'
             shift
             ;;
         --)
@@ -1063,7 +1069,7 @@ emit_json_record() {
     shift 9
     local sys_contact=$1 sys_name=$2 sys_location=$3 sys_services=$4 model=$5 model_source=$6
 
-    jq -cn \
+    jq $jq_exec_options \
         --arg host "$host" \
         --arg queryTimestamp "$timestamp" \
         --argjson responded "$responded" \
